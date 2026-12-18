@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working Capital · FPA AI</title>
+<meta name="description" content="Working capital studio for SAPBDC Consulting LLC — receivables, ageing, collections prioritisation, supplier terms, inventory and cash conversion cycle with a deterministic sample model.">
+<link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/watermark.css">
+<link rel="stylesheet" href="../assets/css/treasury-consistency.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header class="topbar" id="topbar"></header>
+    <div class="contextbar" id="contextbar"></div>
+
+    <main class="content">
+
+      <!-- ============================================================ overview -->
+      <section class="view active" id="view-overview">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Working capital · FY2026</div>
+            <h1>Working Capital Overview</h1>
+            <p class="page-sub">Receivables, payables and inventory reconciled into one cash view. Every figure ties to the
+              ageing, supplier-term and CCC screens, and is computed from the same deterministic sample model.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="ovCsv"><i data-lucide="download"></i> Export CSV</button>
+            <button class="btn" id="ovPrint"><i data-lucide="printer"></i> Print</button>
+            <button class="btn primary" id="ovAlerts"><i data-lucide="bell"></i> Review alerts</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="wcKpiGrid"></div>
+        <div class="grid g-2-1">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Cash conversion cycle trend</div>
+              <div class="panel-sub">DSO + DIO − DPO over the rolling twelve months.</div></div>
+              <div class="panel-tools"><span class="badge cyan">CCC</span><span class="badge neutral">Target ≤ 46d</span></div></div>
+            <div class="panel-body"><div class="chart-area tall"><canvas id="cccTrend"></canvas></div></div>
+            <div class="panel-foot" id="cccFoot"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Working capital mix</div>
+              <div class="panel-sub">Balance sheet composition</div></div></div>
+            <div class="panel-body"><div class="chart-area"><canvas id="wcMix"></canvas></div></div>
+            <div class="panel-foot" id="mixFoot"></div>
+          </div>
+        </div>
+        <div class="grid g-2 mt-14">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Receivables ageing</div>
+              <div class="panel-sub">Outstanding balance by bucket, group level.</div></div>
+              <div class="panel-tools"><span class="badge green">Current</span><span class="badge amber">1–60</span><span class="badge red">61+</span></div></div>
+            <div class="panel-body"><div class="chart-area"><canvas id="wcAging"></canvas></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Working capital brief</div>
+              <div class="panel-sub">Generated from the same model as the pages</div></div></div>
+            <div class="panel-body" id="wcInsights"></div>
+          </div>
+        </div>
+        <div class="grid g-3-2 mt-14">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Entity comparison</div>
+              <div class="panel-sub">Balance and cycle by legal entity</div></div>
+              <div class="panel-tools"><button class="btn sm" id="entityCsv"><i data-lucide="download"></i> CSV</button></div></div>
+            <div class="table-wrap"><table class="dtable" id="entityTable">
+              <thead><tr><th>Entity</th><th class="r">AR</th><th class="r">AP</th><th class="r">Inventory</th><th class="r">DSO</th><th class="r">DPO</th><th class="r">DIO</th><th class="r">CCC</th><th>Status</th></tr></thead>
+              <tbody></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Open working capital alerts</div>
+              <div class="panel-sub">Policy ceilings and cycle exceptions</div></div>
+              <div class="panel-tools"><button class="btn sm" id="ovAlerts2"><i data-lucide="bell"></i> View all</button></div></div>
+            <div class="panel-body" id="wcAlertList"></div>
+          </div>
+        </div>
+        <div class="disclaimer mt-18"><i data-lucide="shield-check"></i><span id="wcDisc"></span></div>
+      </section>
+
+      <!-- ========================================================= collections -->
+      <section class="view" id="view-collections">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Order-to-cash</div>
+            <h1>Collections Prioritisation</h1>
+            <p class="page-sub">Ranked by overdue value, account risk and ageing. The priority score combines exposure with
+              credit risk so the team works the accounts that convert to cash fastest.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="colCsv"><i data-lucide="download"></i> Export CSV</button>
+            <button class="btn" id="colEscalate"><i data-lucide="send"></i> Escalation pack</button>
+            <button class="btn primary" id="colPrint"><i data-lucide="printer"></i> Print</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="colKpiGrid"></div>
+        <div class="grid g-2">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Ageing profile</div>
+              <div class="panel-sub">Where the receivables balance sits today</div></div></div>
+            <div class="panel-body"><div class="chart-area"><canvas id="colAging"></canvas></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Overdue by customer</div>
+              <div class="panel-sub">Top accounts, current scope</div></div></div>
+            <div class="panel-body"><div class="chart-area"><canvas id="colBar"></canvas></div></div>
+          </div>
+        </div>
+        <div class="panel mt-14">
+          <div class="panel-head"><div><div class="panel-title">Collection priority board</div>
+            <div class="panel-sub">Click any row for the account action plan.</div></div>
+            <div class="panel-tools"><span class="badge red">High</span><span class="badge amber">Medium</span><span class="badge green">Low</span></div></div>
+          <div class="table-wrap"><table class="dtable" id="colTable">
+            <thead><tr><th>Customer</th><th>Owner</th><th class="r">Balance</th><th class="r">Overdue</th><th class="r">Overdue %</th><th class="r">Avg days</th><th class="r">Risk</th><th>Priority</th><th class="r">Limit use</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+        <div class="grid g-3-2 mt-14">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Collections playbook</div>
+              <div class="panel-sub">Actions the team can run this week</div></div></div>
+            <div class="panel-body" id="colPlaybook"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Collections alerts</div>
+              <div class="panel-sub">Account-level exceptions</div></div></div>
+            <div class="panel-body" id="colAlerts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= payment terms -->
+      <section class="view" id="view-terms">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Procure-to-pay</div>
+            <h1>Payment Terms Optimiser</h1>
+            <p class="page-sub">Compare early-payment discounts against the cost of cash and identify payables that can be
+              stretched without hurting delivery. The discount hurdle is set by treasury policy.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="termsCsv"><i data-lucide="download"></i> Export CSV</button>
+            <button class="btn" id="termsPrint"><i data-lucide="printer"></i> Print</button>
+            <button class="btn primary" id="termsPolicy"><i data-lucide="scale"></i> Policy view</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="termsKpiGrid"></div>
+        <div class="grid g-2">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Discount implied returns</div>
+              <div class="panel-sub">Annualised return on early payment vs the hurdle</div></div>
+              <div class="panel-tools"><span class="badge cyan">Hurdle 8%</span></div></div>
+            <div class="panel-body"><div class="chart-area"><canvas id="termsChart"></canvas></div></div>
+            <div class="panel-foot" id="termsFoot"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Terms opportunity</div>
+              <div class="panel-sub">Cash impact of the recommended actions</div></div></div>
+            <div class="panel-body" id="termsInsights"></div>
+          </div>
+        </div>
+        <div class="panel mt-14">
+          <div class="panel-head"><div><div class="panel-title">Supplier term sheet</div>
+            <div class="panel-sub">Eligibility, implied return and the recommended action.</div></div>
+            <div class="panel-tools"><span class="badge green">Take discount</span><span class="badge neutral">Maintain</span><span class="badge cyan">Negotiate</span></div></div>
+          <div class="table-wrap"><table class="dtable" id="termsTable">
+            <thead><tr><th>Supplier</th><th>Category</th><th class="r">Balance</th><th class="r">Annual spend</th><th>Terms</th><th class="r">Discount</th><th class="r">Implied return</th><th class="r">Annual saving</th><th>Recommendation</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+        <div class="grid g-2 mt-14">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Policy guardrails</div>
+              <div class="panel-sub">Thresholds used by the optimiser</div></div></div>
+            <div class="panel-body" id="termsPolicyBody"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Negotiation calendar</div>
+              <div class="panel-sub">Sequenced actions for the next quarter</div></div></div>
+            <div class="panel-body" id="termsCalendar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== CCC -->
+      <section class="view" id="view-ccc">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Cash conversion</div>
+            <h1>Cash Conversion Cycle</h1>
+            <p class="page-sub">DSO, DIO and DPO tracked against policy targets, with the lever-by-lever path from today's
+              cycle to the target and the one-off cash release attached to each action.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="cccCsv"><i data-lucide="download"></i> Export CSV</button>
+            <button class="btn" id="cccPrint"><i data-lucide="printer"></i> Print</button>
+            <button class="btn primary" id="cccCopilot"><i data-lucide="sparkles"></i> Ask copilot</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="cccKpiGrid"></div>
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">Cycle components over time</div>
+            <div class="panel-sub">DSO, DIO and DPO in days; CCC is the net cash cycle.</div></div>
+            <div class="panel-tools"><span class="badge cyan">DSO</span><span class="badge violet">DIO</span><span class="badge green">DPO</span><span class="badge amber">CCC</span></div></div>
+          <div class="panel-body"><div class="chart-area tall"><canvas id="cccComponents"></canvas></div></div>
+          <div class="panel-foot" id="cccComponentsFoot"></div>
+        </div>
+        <div class="grid g-2 mt-14">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Path to target</div>
+              <div class="panel-sub">From current CCC to policy target</div></div></div>
+            <div class="panel-body" id="cccPath"></div>
+            <div class="panel-foot" id="cccPathFoot"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Cash release by lever</div>
+              <div class="panel-sub">One-off cash attached to each day saved</div></div></div>
+            <div class="panel-body"><div class="chart-area sm"><canvas id="cccLevers"></canvas></div></div>
+          </div>
+        </div>
+        <div class="grid g-2 mt-14">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Entity comparison</div>
+              <div class="panel-sub">CCC by legal entity</div></div>
+              <div class="panel-tools"><button class="btn sm" id="cccEntityCsv"><i data-lucide="download"></i> CSV</button></div></div>
+            <div class="table-wrap"><table class="dtable" id="cccEntityTable">
+              <thead><tr><th>Entity</th><th class="r">Revenue</th><th class="r">DSO</th><th class="r">DIO</th><th class="r">DPO</th><th class="r">CCC</th><th>vs target</th></tr></thead>
+              <tbody></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Method &amp; guardrails</div>
+              <div class="panel-sub">How the numbers are calculated</div></div></div>
+            <div class="panel-body" id="cccMethod"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ copilot -->
+      <section class="view" id="view-copilot">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Intelligence</div>
+            <h1>Working Capital Copilot</h1>
+            <p class="page-sub">Ask about receivables, collections, supplier terms, inventory or the CCC target. Answers are
+              computed from the same deterministic engine as every page — nothing leaves the browser.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="copilotPageClear"><i data-lucide="eraser"></i> Clear chat</button>
+          </div>
+        </div>
+        <div class="panel chat-page">
+          <div class="chat-log" id="copilotPageBody"></div>
+          <div class="chat-chip-row" id="copilotPageChips"></div>
+          <div class="chat-compose">
+            <input id="copilotPageText" placeholder="Ask about CCC, collections, payment terms, inventory or entities…" aria-label="Ask the working capital copilot">
+            <button class="send-btn" id="copilotPageSend" aria-label="Send"><i data-lucide="arrow-up"></i></button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+    <footer class="page-footer" id="pageFooter"></footer>
+  </div>
+</div>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/overview.js"></script>
+<script src="assets/js/collections.js"></script>
+<script src="assets/js/terms.js"></script>
+<script src="assets/js/ccc.js"></script>
+<script src="assets/js/copilot.js"></script>
+<script src="../assets/js/watermark.js"></script>
+</body>
+</html>

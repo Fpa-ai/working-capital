@@ -1,0 +1,46 @@
+/* Working Capital Studio — page-level additions on top of the shared design system */
+.view { display: none; }
+.view.active { display: block; animation: viewIn .22s cubic-bezier(.22, 1, .36, 1); }
+@keyframes viewIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+.chat-page { display: flex; flex-direction: column; height: min(640px, calc(100vh - 240px)); min-height: 420px; }
+.chat-page .chat-log { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 13px; }
+.chat-page .msg { max-width: 760px; }
+.chat-page .msg-bubble { font-size: 13px; padding: 12px 15px; }
+.chat-page .msg-bubble b { font-size: 13.2px; }
+.chat-chip-row { display: flex; flex-wrap: wrap; gap: 7px; padding: 11px 16px; border-top: 1px solid var(--line-soft); background: var(--panel-2); }
+.chat-compose { display: flex; gap: 9px; padding: 13px 16px; border-top: 1px solid var(--line-soft); background: var(--panel-2); }
+.chat-compose input { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; font-size: 13px; outline: none; }
+.chat-compose input:focus { border-color: var(--cyan); }
+.chat-compose .send-btn { width: 38px; height: 38px; }
+
+.risk-matrix { display: grid; grid-template-columns: 26px repeat(5, 1fr); grid-auto-rows: 1fr; gap: 6px; }
+.matrix-label { display: flex; align-items: center; justify-content: center; font-size: 9.6px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.matrix-cell { min-height: 44px; border-radius: 8px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--mono); font-size: 11.4px; font-weight: 600; background: var(--panel-2); color: var(--text-2); }
+.matrix-cell.low { background: color-mix(in srgb, var(--green) 16%, var(--panel)); color: var(--green); border-color: transparent; }
+.matrix-cell.med { background: color-mix(in srgb, var(--amber) 16%, var(--panel)); color: var(--amber); border-color: transparent; }
+.matrix-cell.high { background: color-mix(in srgb, var(--red) 18%, var(--panel)); color: var(--red); border-color: transparent; }
+.matrix-axis { font-size: 9.6px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 750; }
+
+.priority-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }
+.priority-dot.high { background: var(--red); box-shadow: 0 0 0 3px var(--red-dim); }
+.priority-dot.medium { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-dim); }
+.priority-dot.low { background: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
+
+.path-steps { display: flex; flex-direction: column; gap: 10px; }
+.path-step { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--panel-2); }
+.path-step .ps-ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--panel-3); color: var(--cyan); flex: 0 0 32px; }
+.path-step .ps-body { flex: 1; min-width: 0; }
+.path-step .ps-title { font-size: 12.4px; font-weight: 600; color: var(--text); }
+.path-step .ps-sub { font-size: 10.9px; color: var(--muted); margin-top: 2px; }
+.path-step .ps-val { font-family: var(--mono); font-size: 12.4px; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+.stat-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.stat-pill { flex: 1 1 130px; border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 12px; background: var(--panel-2); }
+.stat-pill small { display: block; font-size: 9.6px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; }
+.stat-pill b { display: block; font-family: var(--mono); font-size: 15px; color: var(--text); margin-top: 3px; }
+
+@media (max-width: 640px) {
+  .chat-page { height: 70vh; }
+  .matrix-cell { min-height: 34px; font-size: 10.5px; }
+}
